@@ -69,7 +69,8 @@ Some columns that need explanation:
 | --- | --- |
 | `received_at` | Time of the server, UTC |
 | `timestamp` | Time of the detection on the phone, **in the phone's own time zone** |
-| `sensor_timestamp` | Time that the phone sent it, UTC. Empty for detections that are sent again |
+| `timestamp_utc` | The same in UTC (app version 26.11.1 and newer) |
+| `sensor_timestamp` | Time that the phone first sent it, UTC |
 | `serial_number`, `id_type` | The drone's ID. Not always a serial number: can be a CAA registration, UTM or session ID |
 | `standard` | `astmAsdStan` (ASTM F3411 / EN 4709-002), `gb46750` (China) or `infoDrone` (France) |
 | `sensor_source`, `sensor_latitude`, `sensor_longitude` | The phone that received the drone: ID of the app installation and last known position |
@@ -86,10 +87,11 @@ One HTTP `POST` per detection, at most one per second per drone and phone:
 
 If you write your own server:
 
-- **Answer 200 within a second.** The app sees every other status code as a failure.
+- **Answer 200 within a second.** Answer 5xx only if the app should send the detection again later.
 - **Expect missing fields.** Every message part can be `null`, e.g. `locationMessage` without a position or `systemDataMessage` without an operator location.
-- **Expect duplicates.** If there is no connection or no answer in time, the app sends the detection again later, for up to 24 hours. These have no `sensor`, and `serialNumber` can be `null`; use `basicIdMessages`. This example skips detections that are already stored.
-- **Accented letters can be in ISO 8859-1** instead of UTF-8.
+- **Expect duplicates.** If there is no connection, no answer in time or a 5xx answer, the app sends the detection again later, for up to 24 hours. This example skips detections that are already stored.
+- **`lastUpdate` is the local time of the phone, without time zone.** Use `lastUpdateUtc` if it is present.
+- **App versions before 26.11.1:** there is no `lastUpdateUtc`; accented letters are in ISO 8859-1 instead of UTF-8; a 5xx answer isn't retried; detections that are sent again have no `sensor`, and their `serialNumber` is `null` if the drone uses another type of ID (use `basicIdMessages`).
 - **Test server** sends `{"api": "health", ...}`, once with the right and once with a wrong password. Answer 200, and 401 for the wrong password.
 
 Send the example message yourself:

@@ -9,10 +9,10 @@
 // The status code matters to the app:
 // - 200: received. The app treats every other code as a failure.
 // - 401: wrong username or password ("Test Server" checks this).
-// - Detections the app couldn't deliver (no connection, or no answer within a
-//   second) are sent again later, for up to 24 hours, until they get a 200. So
-//   the same detection can arrive twice, and messages we deliberately don't
-//   store are answered with 200 as well.
+// - Detections the app couldn't deliver (no connection, no answer within a
+//   second, or a 5xx answer) are sent again later, for up to 24 hours, until
+//   they get a 200. So the same detection can arrive twice, and messages we
+//   deliberately don't store are answered with 200 as well.
 
 declare(strict_types=1);
 
@@ -76,7 +76,8 @@ function dateTime(mixed $value, bool $toUtc = false): ?string
 
 /**
  * The drone's identity as [id, id type]. A drone can broadcast other IDs than a
- * serial number, and then `serialNumber` is empty in messages that are sent again.
+ * serial number; app versions before 26.11.1 then leave `serialNumber` empty in
+ * messages that are sent again.
  */
 function identity(array $detection): array
 {
@@ -128,7 +129,7 @@ if (str_starts_with($body, "\x1f\x8b")) {
     }
 }
 if (!mb_check_encoding($body, 'UTF-8')) {
-    // The app sends accented letters as ISO 8859-1 instead of UTF-8.
+    // App versions before 26.11.1 send accented letters as ISO 8859-1.
     $body = mb_convert_encoding($body, 'UTF-8', 'ISO-8859-1');
 }
 $detection = json_decode($body, true, 32);
@@ -161,6 +162,8 @@ try {
     $row = [
         // Time of the phone, in the phone's own time zone.
         'timestamp' => dateTime(at($detection, 'lastUpdate')),
+        // The same in UTC. Not sent by app versions before 26.11.1.
+        'timestamp_utc' => dateTime(at($detection, 'lastUpdateUtc'), toUtc: true),
         'serial_number' => $id,
         'id_type' => $idType,
         'type' => text(at($detection, 'uaType'), 32),
@@ -190,7 +193,8 @@ try {
         'eu_category' => text(at($detection, 'systemDataMessage', 'classification', 'category'), 32),
         'eu_class' => text(at($detection, 'systemDataMessage', 'classification', 'class'), 32),
 
-        // The phone that received the drone. Empty in messages that are sent again.
+        // The phone that received the drone. App versions before 26.11.1 leave it out
+        // of messages that are sent again.
         'sensor_source' => text(at($detection, 'sensor', 'source'), 128),
         'sensor_timestamp' => dateTime(at($detection, 'sensor', 'timestamp'), toUtc: true),
         'sensor_latitude' => number(at($detection, 'sensor', 'location', 'latitude')),

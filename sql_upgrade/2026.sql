@@ -6,6 +6,7 @@ ALTER TABLE `data`
 	MODIFY COLUMN `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
 	ADD COLUMN IF NOT EXISTS `received_at` DATETIME(6) NULL COMMENT 'server time, UTC' AFTER `id`,
 	MODIFY COLUMN `timestamp` DATETIME(6) NULL COMMENT 'phone time, in the time zone of the phone',
+	ADD COLUMN IF NOT EXISTS `timestamp_utc` DATETIME(6) NULL COMMENT 'phone time, UTC; app 26.11.1 and newer' AFTER `timestamp`,
 	MODIFY COLUMN `serial_number` VARCHAR(64) NULL COMMENT 'serial number, or another ID (see id_type)',
 	ADD COLUMN IF NOT EXISTS `id_type` VARCHAR(32) NULL AFTER `serial_number`,
 	MODIFY COLUMN `type` VARCHAR(32) NULL,

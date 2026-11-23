@@ -6,6 +6,7 @@ CREATE TABLE `data` (
 	`id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
 	`received_at` DATETIME(6) NULL COMMENT 'server time, UTC',
 	`timestamp` DATETIME(6) NULL COMMENT 'phone time, in the time zone of the phone',
+	`timestamp_utc` DATETIME(6) NULL COMMENT 'phone time, UTC; app 26.11.1 and newer',
 	`serial_number` VARCHAR(64) NULL COMMENT 'serial number, or another ID (see id_type)',
 	`id_type` VARCHAR(32) NULL,
 	`type` VARCHAR(32) NULL,

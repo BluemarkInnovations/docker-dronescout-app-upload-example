@@ -56,6 +56,7 @@
     }
   },
   "API version": "1.0",
+  "lastUpdateUtc": "2026-11-23T13:30:15.123Z",
   "sensor": {
     "source": "A1234567890@app",
     "timestamp": "2026-11-23T13:30:15.262592Z",
