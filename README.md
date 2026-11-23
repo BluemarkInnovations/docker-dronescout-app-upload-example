@@ -4,7 +4,7 @@
 
 ## What is it?
 
-A basic reference server for the **Push to External Server** feature of the [DroneScout pro app](https://dronescout.co/app/). It receives the drones that the app detects and stores them in a MariaDB (MySQL) database. It is based on PHP-FPM, nginx, MariaDB and phpMyAdmin. You need a Platinum subscription in the app.
+A basic reference server for the **Push to External Server** feature of the [DroneScout pro app](https://dronescout.pro/). It receives the drones that the app detects and stores them in a MariaDB (MySQL) database. It is based on PHP-FPM, nginx, MariaDB and phpMyAdmin. You need a Platinum subscription in the app.
 
 It is meant as a starting point for your own server: all logic is in one file, [public/index.php](public/index.php). The message format is described [below](#message-format).
 
@@ -91,7 +91,12 @@ If you write your own server:
 - **Expect missing fields.** Every message part can be `null`, e.g. `locationMessage` without a position or `systemDataMessage` without an operator location.
 - **Expect duplicates.** If there is no connection, no answer in time or a 5xx answer, the app sends the detection again later, for up to 24 hours. This example skips detections that are already stored.
 - **`lastUpdate` is the local time of the phone, without time zone.** Use `lastUpdateUtc` if it is present.
-- **App versions before 26.11.1:** there is no `lastUpdateUtc`; accented letters are in ISO 8859-1 instead of UTF-8; a 5xx answer isn't retried; detections that are sent again have no `sensor`, and their `serialNumber` is `null` if the drone uses another type of ID (use `basicIdMessages`).
+- **App versions before 26.11.1:**
+  - There is no `lastUpdateUtc`.
+  - Accented letters are in ISO 8859-1 instead of UTF-8; other scripts are corrupted.
+  - Only 200 counts as received, not 201 or 204.
+  - A detection that gets a 5xx answer on the first attempt is lost.
+  - Detections that are sent again don't say which phone received the drone (no `sensor`). If the drone has no serial number but another ID, such as a CAA registration, `serialNumber` is `null`; read the ID from `basicIdMessages`.
 - **Test server** sends `{"api": "health", ...}`, once with the right and once with a wrong password. Answer 200, and 401 for the wrong password.
 
 Send the example message yourself:
