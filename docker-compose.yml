@@ -1,62 +1,51 @@
-version: '3'
-
 services:
 
   web:
-    build:
-      context: .
-      dockerfile: docker/nginx/Dockerfile
-#a) simple setup: access the http page at port 8080
-#    ports:
-#      - "8080:80"
-#b) use a nginx proxy server container https://hub.docker.com/r/jwilder/nginx-proxy/
-#    environment:
-#     -  VIRTUAL_HOST=your.domain.com
-#     -  VIRTUAL_PORT=80
-#     -  VIRTUAL_PROTO=http
-#     -  LETSENCRYPT_HOST=your.domain.com
-#     -  LETSENCRYPT_EMAIL=your.email.address@domain.com #receive letsencrypt emails
-#    expose:
-#     - "80"
+    image: nginx:1.30-alpine
+    ports:
+      - "${WEB_PORT:-8080}:80"
     volumes:
-      - .:/app/
-    links:
+      - ./docker/nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
       - php
-    restart: "always"
-    network_mode: bridge
+    restart: always
 
   php:
     build:
       context: .
       dockerfile: docker/php/Dockerfile
+    environment:
+      APP_USERNAME: ${APP_USERNAME:?set APP_USERNAME in .env}
+      APP_PASSWORD: ${APP_PASSWORD:?set APP_PASSWORD in .env}
+      DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      LOG_PAYLOADS: ${LOG_PAYLOADS:-0}
     volumes:
-      - .:/app/
-    links:
-      - db:db
-    restart: "always"
-    network_mode: bridge
+      - ./public:/app/public:ro
+    depends_on:
+      - db
+    restart: always
 
   db:
-    image: mariadb:latest
+    # Pinned: a newer major version upgrades the data files, which can't be undone.
+    image: mariadb:12.3
     environment:
-      MYSQL_ROOT_PASSWORD: 'lJSCy8PrxHOPBeoA'
-      MYSQL_DATABASE: 'data'
-      MYSQL_USER: 'dronescout'
-      MYSQL_PASSWORD: 'KsvrcCVqQVwRRWKD'
-#    ports: #uncomment these two lines if you want to access the mysql database using an external port
-#      - "3306:3306"
-    restart: "always"
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?set DB_ROOT_PASSWORD in .env}
+      MARIADB_DATABASE: data
+      MARIADB_USER: dronescout
+      MARIADB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      MARIADB_AUTO_UPGRADE: "1"
     volumes:
-      - ./sql_data:/var/lib/mysql:delegated
-      - ./sql_import:/docker-entrypoint-initdb.d
-    network_mode: bridge
+      - ./sql_data:/var/lib/mysql
+      - ./sql_import:/docker-entrypoint-initdb.d:ro
+    restart: always
 
   myadmin:
-    image: phpmyadmin:latest
-    links:
-      - db:db
+    image: phpmyadmin:5.2
+    environment:
+      PMA_HOST: db
     ports:
-      - "8081:80"
-    restart: "always"
-    network_mode: bridge
-
+      # Only reachable from this machine. Don't expose phpMyAdmin to the internet.
+      - "127.0.0.1:8081:80"
+    depends_on:
+      - db
+    restart: always

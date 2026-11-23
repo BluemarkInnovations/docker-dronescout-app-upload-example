@@ -1,0 +1,67 @@
+{
+  "metadata": {
+    "macAddress": "AA:BB:CC:DD:EE:01",
+    "source": 1,
+    "packetCounter": 7
+  },
+  "standard": "astmAsdStan",
+  "lastUpdate": "2026-11-23T14:30:15.123",
+  "serialNumber": "EXAMPLE1234567890",
+  "uaType": "helicopterOrMultirotor",
+  "manufacturer": null,
+  "model": null,
+  "basicIdMessages": {
+    "serialNumber": {
+      "uasId": "EXAMPLE1234567890",
+      "uaType": "helicopterOrMultirotor"
+    }
+  },
+  "locationMessage": {
+    "lat": 52.0907374,
+    "lon": 5.1214201,
+    "altitudePressure": 48.5,
+    "altitudeGeodetic": 50.5,
+    "height": 40.0,
+    "direction": 90,
+    "horizontalSpeed": 5.25,
+    "verticalSpeed": -0.5,
+    "status": "airborne",
+    "heightType": "aboveTakeoff",
+    "timestampSec": 1815
+  },
+  "selfIdMessage": {
+    "descriptionType": "Text Description",
+    "description": "Survey flight"
+  },
+  "operatorIdMessage": {
+    "operatorIdType": "Operator ID",
+    "operatorId": "NLDexample123456"
+  },
+  "authenticationMessages": null,
+  "systemDataMessage": {
+    "operatorLocation": {
+      "lat": 52.0901234,
+      "lon": 5.1209876
+    },
+    "operatorAltitude": 3.5,
+    "operatorLocationType": "dynamic",
+    "areaCount": 1,
+    "areaRadius": 0,
+    "areaCeiling": null,
+    "areaFloor": null,
+    "timestamp": "2026-11-23T13:30:14.000Z",
+    "classification": {
+      "category": "EUOpen",
+      "class": "EUClass_1"
+    }
+  },
+  "API version": "1.0",
+  "sensor": {
+    "source": "A1234567890@app",
+    "timestamp": "2026-11-23T13:30:15.262592Z",
+    "location": {
+      "latitude": "52.0899",
+      "longitude": "5.1207"
+    }
+  }
+}

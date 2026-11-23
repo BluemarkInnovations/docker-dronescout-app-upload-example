@@ -1,23 +1,43 @@
+-- Runs once, when the database is created. For an existing database, see
+-- sql_upgrade/.
 USE `data`;
---
--- Database: `data`
---
-
--- --------------------------------------------------------
-
---
--- Table structure for table `data`
---
 
 CREATE TABLE `data` (
-	`id` INT NOT NULL AUTO_INCREMENT,
-	`timestamp` DATETIME NULL DEFAULT NULL ,
-	`serial_number` CHAR(21) NULL ,
-	`type` CHAR(22) NULL ,
-	`latitude` FLOAT NULL DEFAULT NULL,
-	 `longitude` FLOAT NULL DEFAULT NULL,
-	 `altitude_geodetic` FLOAT NULL DEFAULT NULL, 
-	 `horizontal_speed` FLOAT NULL DEFAULT NULL, 
-	 `operator_latitude` FLOAT NULL DEFAULT NULL,
-	 `operator_longitude` FLOAT NULL DEFAULT NULL,
-	 PRIMARY KEY (`id`)) ENGINE = InnoDB; 
+	`id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+	`received_at` DATETIME(6) NULL COMMENT 'server time, UTC',
+	`timestamp` DATETIME(6) NULL COMMENT 'phone time, in the time zone of the phone',
+	`serial_number` VARCHAR(64) NULL COMMENT 'serial number, or another ID (see id_type)',
+	`id_type` VARCHAR(32) NULL,
+	`type` VARCHAR(32) NULL,
+	`manufacturer` VARCHAR(64) NULL,
+	`model` VARCHAR(64) NULL,
+	`standard` VARCHAR(32) NULL,
+	`transport` VARCHAR(32) NULL,
+	`mac_address` VARCHAR(64) NULL,
+	`latitude` DOUBLE NULL,
+	`longitude` DOUBLE NULL,
+	`altitude_geodetic` FLOAT NULL COMMENT 'm, above the WGS84 ellipsoid',
+	`altitude_pressure` FLOAT NULL COMMENT 'm',
+	`height` FLOAT NULL COMMENT 'm, see height_type',
+	`height_type` VARCHAR(32) NULL,
+	`direction` FLOAT NULL COMMENT 'degrees',
+	`horizontal_speed` FLOAT NULL COMMENT 'm/s',
+	`vertical_speed` FLOAT NULL COMMENT 'm/s',
+	`status` VARCHAR(32) NULL,
+	`operator_latitude` DOUBLE NULL,
+	`operator_longitude` DOUBLE NULL,
+	`operator_altitude` FLOAT NULL COMMENT 'm',
+	`operator_location_type` VARCHAR(32) NULL,
+	`operator_id` VARCHAR(64) NULL,
+	`description` VARCHAR(64) NULL COMMENT 'self ID text',
+	`eu_category` VARCHAR(32) NULL,
+	`eu_class` VARCHAR(32) NULL,
+	`sensor_source` VARCHAR(128) NULL COMMENT 'phone that received the drone',
+	`sensor_timestamp` DATETIME(6) NULL COMMENT 'UTC',
+	`sensor_latitude` DOUBLE NULL,
+	`sensor_longitude` DOUBLE NULL,
+	PRIMARY KEY (`id`),
+	UNIQUE KEY `detection` (`timestamp`, `serial_number`, `mac_address`),
+	KEY `drone` (`serial_number`, `timestamp`),
+	KEY `received_at` (`received_at`)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
